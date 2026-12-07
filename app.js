@@ -2,6 +2,10 @@ const WHATSAPP_NUMBER='79283295566';
 const MAX_CONTACT_URL='https://max.ru/u/f9LHodD0cOIr099tbW7LC7aCeRBYJbT6iTcerRTzFBQJ-Ks2AD9zy7hty4A';
 // Актуализация утверждённых ПМ на 2027 год (20.11.2026); ПМ-2026 не изменяются.
 const APPROVED_PM_2027_20261120 = {
+ "Брянская область": [18609, 18051, 20284],
+ "Нижегородская область": [19013, 18443, 20724],
+ "г. Санкт-Петербург": [22047, 21386, 24031],
+ "Чувашская Республика - Чувашия": [17597, 17069, 19181],
   "г. Москва": [
     26432,
     22845,
@@ -238,7 +242,7 @@ for (const row of REGION_ROWS) {
 }
 for (const row of REGION_ROWS) {
  if (row.year === 2027 && Object.prototype.hasOwnProperty.call(KRASNOYARSK_PM_2027_PROJECT_20261120, row.region)) {
-  recalcApprovedPm2027(row, KRASNOYARSK_PM_2027_PROJECT_20261120[row.region], 'project_approved');
+  recalcApprovedPm2027(row, KRASNOYARSK_PM_2027_PROJECT_20261120[row.region], 'approved');
  }
 }
 
