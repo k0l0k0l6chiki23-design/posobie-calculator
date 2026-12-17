@@ -1,6 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Вклад и единое пособие</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#172e47;font:16px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:22px 16px 42px}.hero{background:#102b48;color:white;border-radius:22px;padding:clamp(20px,4vw,36px);margin-bottom:15px}.hero small{color:#c6ddfa;font-size:.85rem;font-weight:700;letter-spacing:.06em}.hero h1{font-size:clamp(2rem,4vw,3.15rem);line-height:1.04;margin:7px 0 12px}.hero p{margin:0;color:#e3edf8}.panel{background:#fff;border:1px solid #d5dfeb;border-radius:17px;padding:clamp(15px,3vw,24px);margin-top:13px}.formgrid,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.family{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-weight:700;font-size:.95rem}label small,.muted{display:block;color:#4c637d;font-size:.89rem;font-weight:400;margin:4px 0 0}input,select{width:100%;margin-top:4px;min-height:44px;border:1px solid #aebed0;border-radius:9px;padding:8px;color:#152e4c;background:white;font:inherit}.money{display:grid;grid-template-columns:2fr 1fr;gap:10px}button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #5881c5;outline-offset:3px}.ex{margin-top:13px;border:1px solid #aabdd5;border-radius:9px;background:#fff;color:#16477b;padding:8px 13px;font-weight:650}h2,h3{line-height:1.25;margin:0 0 9px}p{margin:7px 0}.summary article{border-radius:11px;background:#eef4fc;padding:12px 15px}.summary .value{font-size:1.3rem;font-weight:800}.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0}.m{border:2px solid transparent;border-radius:9px;padding:7px 3px 4px;min-height:75px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#132b43;font-size:.9rem}.m b{font-size:.98rem}.m em{font-size:.76rem;font-style:normal}.m[aria-pressed=true]{border-color:#163d67;box-shadow:0 0 0 1px #163d67}.red{background:#fce0e3;color:#7a1f2c}.green{background:#dcf4e4;color:#164c32}.gray{background:#eef1f4;color:#3f5064}.legend{display:flex;flex-wrap:wrap;gap:7px 13px;font-size:.85rem;color:#364f69}.legend span{display:inline-flex;align-items:center;gap:5px}.dot{display:inline-block;width:11px;height:11px;border:1px solid #788ea7;border-radius:3px}.month-detail{padding:10px 13px;background:#f1f5fa;border-radius:10px}.month-detail p{margin:3px 0}footer{margin-top:15px;font-size:.9rem;color:#4c637d}a{color:#16477b} [hidden]{display:none!important}@media(max-width:610px){main{padding:12px 10px 34px}.formgrid,.split{grid-template-columns:1fr}.months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.months{display:flex;overflow-x:auto;gap:8px;padding:3px 4px 8px;scroll-padding:4px}.m{flex:0 0 62px;min-height:53px;padding:4px}.month-detail{padding:14px}.month-detail h3{margin:0 0 7px}.month-detail .period{margin:0 0 12px;color:#405974}.shares{list-style:none;padding:0;margin:8px 0 12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.share{min-width:0;background:#fff;border:1px solid #d5dfeb;border-radius:8px;padding:7px 4px;text-align:center;display:grid;gap:3px;align-content:center;min-height:61px}.share.included{background:#e2edfb;border-color:#acc4e3;color:#123e70}.share small{font-size:.77rem;color:#486079}.share strong{font-size:.91rem;overflow-wrap:anywhere}.period-total{font-weight:750;color:#123e70}.month-status{padding-top:7px;color:#405974;font-size:.86rem}.legend{margin-top:12px}@media(max-width:610px){.shares{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body><main>
 <header class="hero"><small>ЕДИНОЕ ПОСОБИЕ</small><h1>Закрыли вклад.<br>Когда подавать?</h1><p>Покажем, когда закончится срок ожидания и сколько процентов ещё учтут в доходе семьи.</p></header>
 <form class="panel" id="form"><h2>Ваш вклад</h2><div class="formgrid">
@@ -13,9 +14,10 @@
 <article><h3 id="firstLabel">После закрытия</h3><div class="value" id="first"></div><small id="firstNote"></small></article>
 <article><h3>Проценты за выбранный год выйдут</h3><div class="value" id="exit"></div><small id="exitNote"></small></article>
 </div></section>
-<section class="panel" id="result" hidden><h2>Месяцы подачи</h2><p id="unit" style="font-weight:750"></p><p class="muted">На каждой колонке сумма процентов, которая ещё входит в доход при подаче в этот месяц. Нажми на месяц, чтобы увидеть, из каких долей она сложилась.</p>
-<div class="months" id="months"></div><div class="legend"><span><i class="dot red"></i> Риск отказа из-за процентов</span><span><i class="dot green"></i> По указанным процентам препятствия нет</span><span><i class="dot gray"></i> Нет подтверждённого ПМ</span></div>
-<div id="detail" class="month-detail" aria-live="polite" style="margin-top:12px"></div></section>
+<section class="panel" id="result" hidden><h2>Выберите месяц подачи</h2><p class="muted">Ниже сразу видно, какие месяцы СФР возьмёт в расчёт.</p>
+<div class="months" id="months" role="group" aria-label="Месяц подачи"></div>
+<div id="detail" class="month-detail" aria-live="polite"></div>
+<div class="legend"><span><i class="dot red"></i> Риск отказа из-за процентов</span><span><i class="dot green"></i> По указанным процентам препятствия нет</span><span><i class="dot gray"></i> Нет подтверждённого ПМ</span></div></section>
 <footer>Расчёт для одного закрытого вклада и указанного года. Срок после закрытия не меняет год, за который получены проценты: доли не переносятся на следующий год. Новые проценты и другие счета считаются отдельно. Зелёный цвет не гарантирует пособие: остальные условия СФР проверяет отдельно. Данные не отправляются. <a href="https://sfr.gov.ru/branches/samara/news/~2025/12/09/277550">Как СФР учитывает проценты</a> · <a href="https://sfr.gov.ru/branches/samara/news/~2025/04/24/272229">Шесть полных месяцев после закрытия</a>.</footer>
 </main><script>
 const logic = (() => {
@@ -55,15 +57,14 @@ function render(reset=false){
  $('formhint').textContent=valid?'':'Введи сумму процентов и проверь месяц закрытия и состав семьи.';
  if(!valid)return;
  const pm=REGIONS[$('region').value]||{}, first=L.first(c), end=L.exit(y), last=Math.max(c+12,end);
- const portion=paid/12, monthsAtFirst=L.overlap(first,y);
- $('unit').textContent=L.money(paid)+' ÷ 12 = '+L.money(portion)+' за каждый месяц '+y+' года, который попал в расчётный период';
+ const portion=paid/12;
  const columns=$('months');columns.replaceChildren();
  if(reset||selected===null||selected<c+1||selected>last)selected=first;
  const hasRed=Array.from({length:6},(_,i)=>L.status(c+i+1,c,paid,pm[L.year(c+i+1)],y)).includes('red');
  $('firstLabel').textContent='Первый месяц после шести полных месяцев';
  $('first').textContent=L.label(first);
  const firstNote=hasRed?'С этого месяца можно подтвердить исключение справкой банка.':paid===0?'Указанных процентов нет. Ждать из-за них не нужно.':'Если проценты не выше ПМ, ждать из-за них не нужно.';
- $('firstNote').textContent=firstNote+(paid>0?' В доход при подаче в этом месяце ещё входят '+L.money(monthsAtFirst*portion)+' процентов за '+y+' год.':'');
+ $('firstNote').textContent=firstNote;
  $('exit').textContent=paid===0?'Нет процентов для учёта':L.label(end);
  $('exitNote').textContent=paid===0?'':end<=c?'Этот год уже вышел к закрытию вклада.':'При подаче в этот месяц суммы за '+y+' год в расчётном периоде уже не будет.';
  function detail(){
@@ -75,22 +76,35 @@ function render(reset=false){
   else if(s==='gray')msg='Нет подтверждённого ПМ для этого региона и года; отдельный лимит не проверен.';
   else if(m>=end)msg='Указанный год уже вне расчётного периода.';
   else msg='Указанная сумма не превышает региональный ПМ.';
-  const from=Math.max(m-13,y*12), to=Math.min(m-2,y*12+11);
-  const included=cnt?'Из '+y+' года учитываются '+(from===to?L.label(from):L.label(from)+' — '+L.label(to))+'.':'Месяцы '+y+' года уже не входят в этот расчётный период.';
-  const math=cnt?L.money(portion)+' × '+cnt+' мес. = '+L.money(paid*cnt/12)+' процентов в доход семьи.':'В доход из этого вклада за '+y+' год входит 0 ₽.';
-  for(const [i,t] of [L.label(m)+' • расчётный период: '+range, included, math, msg].entries()){const p=document.createElement('p');if(i===0){const b=document.createElement('b');b.textContent=t;p.append(b)}else p.textContent=t;el.append(p)}
+  const add=(tag,cls,t)=>{const node=document.createElement(tag);node.className=cls;node.textContent=t;el.append(node);return node};
+  add('h3','period-heading','Подача: '+L.label(m));
+  add('p','period','Расчётный период: '+range.replace(' — ',' – '));
+  const rounded=Math.round(paid*100)%12!==0;
+  add('p','portion-rule',L.money(paid)+' ÷ 12 '+(rounded?'≈ ':'= ')+L.money(portion)+' на каждый месяц '+y+' года');
+  const grid=add('ul','shares','');
+  grid.setAttribute('aria-label','Разбивка процентов по месяцам');
+  for(let i=m-13;i<=m-2;i++){
+   const take=L.year(i)===y;
+   const cell=document.createElement('li');cell.className='share'+(take?' included':'');
+   const month=document.createElement('small');month.textContent=L.label(i);
+   const amount=document.createElement(take?'strong':'small');amount.textContent=take?(rounded?'≈ ':'')+L.money(portion):'Без этих процентов';
+   cell.append(month,amount);grid.append(cell);
+  }
+  add('p','period-total',cnt?'В доход семьи войдёт: '+(rounded?L.money(paid*cnt/12)+' ('+cnt+' мес., до округления долей)':cnt+' × '+L.money(portion)+' = '+L.money(paid*cnt/12)):'В доход семьи проценты за '+y+' год не войдут.');
+  add('p','month-status',msg);
  }
  let active;
  for(let m=c+1;m<=last;m++){
-  const color=L.status(m,c,paid,pm[L.year(m)],y), included=paid*L.overlap(m,y)/12;
+  const color=L.status(m,c,paid,pm[L.year(m)],y);
   const b=document.createElement('button');b.type='button';b.className='m '+color;
-  b.setAttribute('aria-label',L.label(m)+': '+('в доходе '+L.money(included))+(color==='red'?', риск отказа':color==='gray'?', нет подтверждённого ПМ':', по этим процентам препятствия нет'));
+  b.setAttribute('aria-label',L.label(m)+(color==='red'?', риск отказа':color==='gray'?', нет подтверждённого ПМ':', по этим процентам препятствия нет'));
   b.setAttribute('aria-pressed',String(m===selected));if(m===selected)active=b;
-  const cap=document.createElement('b'), year=document.createElement('em'), num=document.createElement('span');
-  cap.textContent=months[m%12];year.textContent=L.year(m);num.textContent=L.money(included);
-  b.append(cap,year,num);b.onclick=()=>{active?.setAttribute('aria-pressed','false');active=b;b.setAttribute('aria-pressed','true');selected=m;detail()};columns.append(b);
+  const cap=document.createElement('b'), year=document.createElement('em');
+  cap.textContent=months[m%12];year.textContent=L.year(m);
+  b.append(cap,year);b.onclick=()=>{active?.setAttribute('aria-pressed','false');active=b;b.setAttribute('aria-pressed','true');selected=m;detail()};columns.append(b);
  }
  detail();
+ if(active && (reset || columns.scrollLeft===0))columns.scrollLeft=Math.max(0,active.getBoundingClientRect().left-columns.getBoundingClientRect().left+columns.scrollLeft-(columns.clientWidth-active.offsetWidth)/2);
 }
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('form').addEventListener('input',e=>render(e.target.id==='closed'));
