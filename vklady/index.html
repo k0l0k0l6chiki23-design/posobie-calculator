@@ -13,7 +13,7 @@
 <article><h3 id="firstLabel">После закрытия</h3><div class="value" id="first"></div><small id="firstNote"></small></article>
 <article><h3>Проценты за выбранный год выйдут</h3><div class="value" id="exit"></div><small id="exitNote"></small></article>
 </div></section>
-<section class="panel" id="result" hidden><h2>Месяцы подачи</h2><p class="muted">Нажми на месяц: увидишь, сколько процентов войдёт в доход.</p>
+<section class="panel" id="result" hidden><h2>Месяцы подачи</h2><p id="unit" style="font-weight:750"></p><p class="muted">Колонка показывает только долю, которая выходит при сдвиге периода на месяц. Цвет отдельно показывает риск отказа. Нажми на месяц, чтобы увидеть расчётный период.</p>
 <div class="months" id="months"></div><div class="legend"><span><i class="dot red"></i> Риск отказа из-за процентов</span><span><i class="dot green"></i> По указанным процентам препятствия нет</span><span><i class="dot gray"></i> Нет подтверждённого ПМ</span></div>
 <div id="detail" class="month-detail" aria-live="polite" style="margin-top:12px"></div></section>
 <footer>Расчёт для одного закрытого вклада и указанного года. Новые проценты и другие счета считаются отдельно. Зелёный цвет не гарантирует пособие: остальные условия СФР проверяет отдельно. Данные не отправляются. <a href="https://sfr.gov.ru/branches/samara/news/~2025/12/09/277550">Как СФР учитывает проценты</a> · <a href="https://sfr.gov.ru/branches/samara/news/~2025/04/24/272229">Шесть полных месяцев после закрытия</a>.</footer>
@@ -25,8 +25,10 @@ const logic = (() => {
  const money = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n)+' ₽';
  const first = c=>c+7, exit = y=>(y+2)*12+1;
  const overlap = (m,y)=>Math.max(0,Math.min(m-2,y*12+11)-Math.max(m-13,y*12)+1);
+ const leaves = (m,y) => year(m-14)===y;
+ const enters = (m,y) => year(m-2)===y;
  const status = (m,c,paid,pm,y) => m>=first(c)||paid===0||m>=exit(y)?'green':!pm?'gray':paid>pm?'red':'green';
- return {parse,year,label,money,first,exit,overlap,status};
+ return {parse,year,label,money,first,exit,overlap,leaves,enters,status};
 })();
 if(typeof module!=='undefined')module.exports=logic;
 </script><script>
@@ -55,16 +57,19 @@ function render(reset=false){
  $('formhint').textContent=valid?'':'Введи сумму процентов и проверь месяц закрытия и состав семьи.';
  if(!valid)return;
  const pm=REGIONS[$('region').value]||{}, first=L.first(c), end=L.exit(y), last=Math.max(c+12,end);
+ const portion=paid/12, outByFirst=12-L.overlap(first,y);
+ $('unit').textContent=L.money(paid)+' ÷ 12 = '+L.money(portion)+' за каждый месяц '+y+' года';
  const columns=$('months');columns.replaceChildren();
  if(reset||selected===null||selected<c+1||selected>last)selected=first;
  const hasRed=Array.from({length:6},(_,i)=>L.status(c+i+1,c,paid,pm[L.year(c+i+1)],y)).includes('red');
  $('firstLabel').textContent='Первый месяц после шести полных месяцев';
  $('first').textContent=L.label(first);
- $('firstNote').textContent=hasRed?'С этого месяца можно подтвердить исключение по закрытому вкладу справкой банка.':paid===0?'Указанных процентов нет. Ждать из-за них не нужно.':'Это ориентир на случай превышения. Если проценты не выше ПМ, из-за них ждать не нужно.';
+ const firstNote=hasRed?'С этого месяца можно подтвердить исключение справкой банка.':paid===0?'Указанных процентов нет. Ждать из-за них не нужно.':'Если проценты не выше ПМ, ждать из-за них не нужно.';
+ $('firstNote').textContent=firstNote+(paid>0?' К этой подаче из '+y+' года не входит в период: '+outByFirst+' из 12 долей ('+L.money(outByFirst*portion)+').':'');
  $('exit').textContent=paid===0?'Нет процентов для учёта':L.label(end);
  $('exitNote').textContent=paid===0?'':end<=c?'Этот год уже вышел к закрытию вклада.':'При подаче в этот месяц суммы за '+y+' год в расчётном периоде уже не будет.';
  function detail(){
-  const m=selected, cnt=L.overlap(m,y), used=paid*cnt/12, min=pm[L.year(m)];
+  const m=selected, cnt=L.overlap(m,y), min=pm[L.year(m)];
   const range=L.label(m-13)+' — '+L.label(m-2);
   const el=$('detail');el.replaceChildren();let msg='';const s=L.status(m,c,paid,min,y);
   if(m>=first)msg='Шесть полных месяцев после закрытия уже прошли.';
@@ -72,16 +77,20 @@ function render(reset=false){
   else if(s==='gray')msg='Нет подтверждённого ПМ для этого региона и года; отдельный лимит не проверен.';
   else if(m>=end)msg='Указанный год уже вне расчётного периода.';
   else msg='Указанная сумма не превышает региональный ПМ.';
-  for(const [i,t] of [L.label(m)+' • расчётный период: '+range, msg, L.money(paid)+' ÷ 12 × '+cnt+' мес. = '+L.money(used)+' процентов в доход семьи.', 'В среднем: '+L.money(used/12/n)+' в месяц на человека из '+n+' членов семьи.'].entries()){const p=document.createElement('p');if(i===0){const b=document.createElement('b');b.textContent=t;p.append(b)}else p.textContent=t;el.append(p)}
+  const delta=[];
+  if(paid>0 && L.leaves(m,y))delta.push('Вышел '+L.label(m-14)+': минус '+L.money(portion)+'.');
+  if(paid>0 && L.enters(m,y))delta.push('Вошёл '+L.label(m-2)+': плюс '+L.money(portion)+'.');
+  if(!delta.length)delta.push('Из указанного года в этом месяце ни одна доля не выбыла и не добавилась.');
+  for(const [i,t] of [L.label(m)+' • расчётный период: '+range, msg, ...delta, 'В расчётном периоде осталось '+cnt+' из 12 долей за '+y+' год.'].entries()){const p=document.createElement('p');if(i===0){const b=document.createElement('b');b.textContent=t;p.append(b)}else p.textContent=t;el.append(p)}
  }
  let active;
  for(let m=c+1;m<=last;m++){
-  const color=L.status(m,c,paid,pm[L.year(m)],y), used=paid*L.overlap(m,y)/12;
+  const color=L.status(m,c,paid,pm[L.year(m)],y), outgoing=paid>0&&L.leaves(m,y);
   const b=document.createElement('button');b.type='button';b.className='m '+color;
-  b.setAttribute('aria-label',L.label(m)+': '+L.money(used)+(color==='red'?', риск отказа':color==='gray'?', нет подтверждённого ПМ':', по этим процентам препятствия нет'));
+  b.setAttribute('aria-label',L.label(m)+': '+(outgoing?'выходит '+L.money(portion):'нет выбывшей доли')+(color==='red'?', риск отказа':color==='gray'?', нет подтверждённого ПМ':', по этим процентам препятствия нет'));
   b.setAttribute('aria-pressed',String(m===selected));if(m===selected)active=b;
   const cap=document.createElement('b'), year=document.createElement('em'), num=document.createElement('span');
-  cap.textContent=months[m%12];year.textContent=L.year(m);num.textContent=L.money(used);
+  cap.textContent=months[m%12];year.textContent=L.year(m);num.textContent=outgoing?'−'+L.money(portion):'·';
   b.append(cap,year,num);b.onclick=()=>{active?.setAttribute('aria-pressed','false');active=b;b.setAttribute('aria-pressed','true');selected=m;detail()};columns.append(b);
  }
  detail();
