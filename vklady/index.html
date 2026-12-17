@@ -1,0 +1,94 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Вклад и единое пособие</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#172e47;font:16px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:22px 16px 42px}.hero{background:#102b48;color:white;border-radius:22px;padding:clamp(20px,4vw,36px);margin-bottom:15px}.hero small{color:#c6ddfa;font-size:.85rem;font-weight:700;letter-spacing:.06em}.hero h1{font-size:clamp(2rem,4vw,3.15rem);line-height:1.04;margin:7px 0 12px}.hero p{margin:0;color:#e3edf8}.panel{background:#fff;border:1px solid #d5dfeb;border-radius:17px;padding:clamp(15px,3vw,24px);margin-top:13px}.formgrid,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.family{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-weight:700;font-size:.95rem}label small,.muted{display:block;color:#4c637d;font-size:.89rem;font-weight:400;margin:4px 0 0}input,select{width:100%;margin-top:4px;min-height:44px;border:1px solid #aebed0;border-radius:9px;padding:8px;color:#152e4c;background:white;font:inherit}.money{display:grid;grid-template-columns:2fr 1fr;gap:10px}button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #5881c5;outline-offset:3px}.ex{margin-top:13px;border:1px solid #aabdd5;border-radius:9px;background:#fff;color:#16477b;padding:8px 13px;font-weight:650}h2,h3{line-height:1.25;margin:0 0 9px}p{margin:7px 0}.summary article{border-radius:11px;background:#eef4fc;padding:12px 15px}.summary .value{font-size:1.3rem;font-weight:800}.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0}.m{border:2px solid transparent;border-radius:9px;padding:7px 3px 4px;min-height:75px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#132b43;font-size:.9rem}.m b{font-size:.98rem}.m em{font-size:.76rem;font-style:normal}.m[aria-pressed=true]{border-color:#163d67;box-shadow:0 0 0 1px #163d67}.red{background:#fce0e3;color:#7a1f2c}.green{background:#dcf4e4;color:#164c32}.gray{background:#eef1f4;color:#3f5064}.legend{display:flex;flex-wrap:wrap;gap:7px 13px;font-size:.85rem;color:#364f69}.legend span{display:inline-flex;align-items:center;gap:5px}.dot{display:inline-block;width:11px;height:11px;border:1px solid #788ea7;border-radius:3px}.month-detail{padding:10px 13px;background:#f1f5fa;border-radius:10px}.month-detail p{margin:3px 0}footer{margin-top:15px;font-size:.9rem;color:#4c637d}a{color:#16477b} [hidden]{display:none!important}@media(max-width:610px){main{padding:12px 10px 34px}.formgrid,.split{grid-template-columns:1fr}.months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head><body><main>
+<header class="hero"><small>ЕДИНОЕ ПОСОБИЕ</small><h1>Закрыли вклад.<br>Когда подавать?</h1><p>Покажем, когда закончится срок ожидания и сколько процентов ещё учтут в доходе семьи.</p></header>
+<form class="panel" id="form"><h2>Ваш вклад</h2><div class="formgrid">
+<label>Регион<select id="region" aria-label="Регион"></select></label>
+<div class="family"><label>Взрослых<input type="number" id="adults" min="1" max="25" value="2" required></label><label>Детей<input type="number" id="kids" min="0" max="25" value="2" required></label></div>
+<div class="money"><label>Получили процентов, ₽<input type="number" min="0" max="1000000000" step=".01" inputmode="decimal" id="paid" placeholder="Например, 24 000" required><small>Сумма в рублях из справки. Не ставка и не сумма вклада.</small></label><label>За какой год?<select id="year"></select></label></div>
+<label>Когда закрыли вклад?<input type="month" id="closed" value="2026-12" min="2022-01" max="2095-12" required><small>Месяц и год по справке банка.</small></label></div>
+<button type="button" class="ex" id="sample">Показать пример</button><div id="formhint" class="muted" aria-live="polite">Введи сумму процентов, и расчёт появится сразу.</div></form>
+<section class="panel summary" id="summary" hidden aria-live="polite"><div class="split">
+<article><h3 id="firstLabel">После закрытия</h3><div class="value" id="first"></div><small id="firstNote"></small></article>
+<article><h3>Проценты за выбранный год выйдут</h3><div class="value" id="exit"></div><small id="exitNote"></small></article>
+</div></section>
+<section class="panel" id="result" hidden><h2>Месяцы подачи</h2><p class="muted">Нажми на месяц: увидишь, сколько процентов войдёт в доход.</p>
+<div class="months" id="months"></div><div class="legend"><span><i class="dot red"></i> Риск отказа из-за процентов</span><span><i class="dot green"></i> По указанным процентам препятствия нет</span><span><i class="dot gray"></i> Нет подтверждённого ПМ</span></div>
+<div id="detail" class="month-detail" aria-live="polite" style="margin-top:12px"></div></section>
+<footer>Расчёт для одного закрытого вклада и указанного года. Новые проценты и другие счета считаются отдельно. Зелёный цвет не гарантирует пособие: остальные условия СФР проверяет отдельно. Данные не отправляются. <a href="https://sfr.gov.ru/branches/samara/news/~2025/12/09/277550">Как СФР учитывает проценты</a> · <a href="https://sfr.gov.ru/branches/samara/news/~2025/04/24/272229">Шесть полных месяцев после закрытия</a>.</footer>
+</main><script>
+const logic = (() => {
+ const parse = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(s)?Number(s.slice(0,4))*12+Number(s.slice(5))-1:NaN;
+ const year = i => Math.floor(i/12);
+ const label = i => new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(year(i),i%12,1))).replace(/ г\.$/,'');
+ const money = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n)+' ₽';
+ const first = c=>c+7, exit = y=>(y+2)*12+1;
+ const overlap = (m,y)=>Math.max(0,Math.min(m-2,y*12+11)-Math.max(m-13,y*12)+1);
+ const status = (m,c,paid,pm,y) => m>=first(c)||paid===0||m>=exit(y)?'green':!pm?'gray':paid>pm?'red':'green';
+ return {parse,year,label,money,first,exit,overlap,status};
+})();
+if(typeof module!=='undefined')module.exports=logic;
+</script><script>
+const REGIONS={"Алтайский край":{"2026":16856,"2027":18002},"Амурская область — Другие территории":{"2026":21780,"2027":23261},"Амурская область — Северная зона":{"2026":23304,"2027":24889},"Архангельская область — Зона II":{"2026":24715},"Архангельская область — Зона VI":{"2026":21266},"Астраханская область":{"2026":18371,"2027":19620},"Белгородская область":{"2026":15909,"2027":16991},"Брянская область":{"2026":17424},"Владимирская область":{"2026":18371,"2027":19620},"Волгоградская область":{"2026":16288,"2027":17395},"Вологодская область":{"2026":19128,"2027":20429},"Воронежская область":{"2026":16666,"2027":17800},"Донецкая Народная Республика":{"2026":17803,"2027":19013},"Еврейская автономная область":{"2026":23674,"2027":25284},"Забайкальский край":{"2026":22159,"2027":23666},"Запорожская область":{"2026":18371},"Ивановская область":{"2026":17803,"2027":19013},"Иркутская область — Другие территории":{"2026":18770,"2027":20047},"Иркутская область — Районы Крайнего Севера и приравненные к ним местности":{"2026":24411,"2027":26072},"Кабардино-Балкарская Республика":{"2026":20265},"Калининградская область":{"2026":19507,"2027":20834},"Калужская область":{"2026":18181,"2027":19418},"Камчатский край":{"2026":33333},"Карачаево-Черкесская Республика":{"2026":17803,"2027":19013},"Кемеровская область":{"2026":17234,"2027":18407},"Кировская область":{"2026":16856,"2027":18002},"Костромская область":{"2026":17424,"2027":18609},"Краснодарский край":{"2026":18181,"2027":19418},"Красноярский край — Город Енисейск":{"2026":27760},"Красноярский край — Город Лесосибирск":{"2026":23196},"Красноярский край — Другие территории":{"2026":19891},"Красноярский край — Район Богучанский":{"2026":29040},"Красноярский край — Район Енисейский":{"2026":29523},"Красноярский край — Район Кежемский":{"2026":27501},"Красноярский край — Район Мотыгинский":{"2026":28346},"Красноярский край — Район Северо-Енисейский, город Норильск":{"2026":29614},"Красноярский край — Район Таймырский Долгано-Ненецкий, кроме сельского поселения Хатанги":{"2026":31932},"Красноярский край — Район Туруханский":{"2026":38502},"Красноярский край — Район Эвенкийский":{"2026":32496},"Красноярский край — Сельское поселение Хатанга":{"2026":53104},"Курганская область":{"2026":17803,"2027":19013},"Курская область":{"2026":16477,"2027":17597},"Ленинградская область":{"2026":20265,"2027":21643},"Липецкая область":{"2026":15719,"2027":16788},"Луганская Народная Республика":{"2026":17803},"Магаданская область":{"2026":32954},"Московская область":{"2026":20286,"2027":21280},"Мурманская область":{"2026":26406,"2027":27462},"Ненецкий автономный округ":{"2026":31060},"Нижегородская область":{"2026":17803},"Новгородская область":{"2026":18560,"2027":19822},"Новосибирская область":{"2026":18560,"2027":19822},"Омская область":{"2026":16477,"2027":17597},"Оренбургская область":{"2026":16477,"2027":17597},"Орловская область":{"2026":17613,"2027":18811},"Пензенская область":{"2026":15909,"2027":16991},"Пермский край":{"2026":17424,"2027":18609},"Приморский край":{"2026":22537,"2027":24070},"Псковская область":{"2026":18750,"2027":20025},"Республика Адыгея":{"2026":16288},"Республика Алтай":{"2026":17992},"Республика Башкортостан":{"2026":16856,"2027":18002},"Республика Бурятия":{"2026":20644,"2027":22047},"Республика Дагестан":{"2026":17234,"2027":18407},"Республика Ингушетия":{"2026":17803},"Республика Калмыкия":{"2026":18560},"Республика Карелия — Другие территории":{"2026":20812,"2027":22227},"Республика Карелия — Северная часть":{"2026":22283,"2027":23799},"Республика Коми — Северная природно-климатическая зона":{"2026":25330,"2027":27053},"Республика Коми — Южная природно-климатическая зона":{"2026":20473,"2027":21865},"Республика Крым":{"2026":18371,"2027":19620},"Республика Марий Эл":{"2026":16666,"2027":17800},"Республика Мордовия":{"2026":16098,"2027":17193},"Республика Саха (Якутия) — Зона I":{"2026":33460,"2027":35735},"Республика Саха (Якутия) — Зона II":{"2026":28026,"2027":29932},"Республика Северная Осетия - Алания":{"2026":17045,"2027":18204},"Республика Татарстан":{"2026":16098},"Республика Тыва":{"2026":19128,"2027":20429},"Республика Хакасия":{"2026":19318,"2027":20632},"Ростовская область":{"2026":17803,"2027":19013},"Рязанская область":{"2026":16856,"2027":18002},"Самарская область":{"2026":17803,"2027":19013},"Саратовская область":{"2026":15909,"2027":16991},"Сахалинская область":{"2026":25757,"2027":27509},"Свердловская область":{"2026":18750,"2027":20025},"Смоленская область":{"2026":18750},"Ставропольский край":{"2026":17045,"2027":18204},"Тамбовская область":{"2026":15719,"2027":16788},"Тверская область":{"2026":18560,"2027":19822},"Томская область — Другие местности":{"2026":18245,"2027":19485},"Томская область — Местности, приравненные к районам Крайнего Севера":{"2026":20064,"2027":21428},"Тульская область":{"2026":18939},"Тюменская область":{"2026":18939,"2027":20227},"Удмуртская Республика":{"2026":16856,"2027":18002},"Ульяновская область":{"2026":16856,"2027":18002},"Хабаровский край":{"2026":23106,"2027":24677},"Ханты-Мансийский автономный округ - Югра":{"2026":22102,"2027":22986},"Херсонская область":{"2026":18371,"2027":19620},"Челябинская область":{"2026":17424,"2027":18609},"Чеченская Республика":{"2026":18181,"2027":19418},"Чувашская Республика - Чувашия":{"2026":16477,"2027":17597},"Чукотский автономный округ":{"2026":49431},"Ямало-Ненецкий автономный округ":{"2026":25946,"2027":27711},"Ярославская область":{"2026":18939,"2027":20227},"г. Байконур":{"2026":18939},"г. Москва":{"2026":25342,"2027":26432},"г. Санкт-Петербург":{"2026":20644,"2027":22047},"г. Севастополь":{"2026":19318,"2027":20632}};
+</script><script>
+'use strict';
+const $=id=>document.getElementById(id), L=logic;
+const months=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+for(const name of Object.keys(REGIONS).sort((a,b)=>a.localeCompare(b,'ru'))) $('region').add(new Option(name,name));
+$('region').value='Ставропольский край';
+let selected=null, previousClose;
+function years(){
+ const c=L.parse($('closed').value); if(!Number.isFinite(c))return;
+ const y=L.year(c), el=$('year');if(el.options.length && previousClose===y)return;
+ const keep=previousClose===undefined||+el.value===previousClose?y:+el.value;
+ el.replaceChildren();
+ for(let i=y-4;i<=y+1;i++) el.add(new Option(String(i),String(i)));
+ el.value=keep>=y-4&&keep<=y+1?String(keep):String(y);
+ previousClose=y;
+}
+function render(reset=false){
+ years();
+ const c=L.parse($('closed').value), y=+$('year').value, paid=$('paid').valueAsNumber, n=$('adults').valueAsNumber+$('kids').valueAsNumber;
+ const valid=$('form').checkValidity()&&Number.isFinite(c)&&Number.isFinite(paid)&&n>=1;
+ $('summary').hidden=$('result').hidden=!valid;
+ $('formhint').textContent=valid?'':'Введи сумму процентов и проверь месяц закрытия и состав семьи.';
+ if(!valid)return;
+ const pm=REGIONS[$('region').value]||{}, first=L.first(c), end=L.exit(y), last=Math.max(c+12,end);
+ const columns=$('months');columns.replaceChildren();
+ if(reset||selected===null||selected<c+1||selected>last)selected=first;
+ const hasRed=Array.from({length:6},(_,i)=>L.status(c+i+1,c,paid,pm[L.year(c+i+1)],y)).includes('red');
+ $('firstLabel').textContent='Первый месяц после шести полных месяцев';
+ $('first').textContent=L.label(first);
+ $('firstNote').textContent=hasRed?'С этого месяца можно подтвердить исключение по закрытому вкладу справкой банка.':paid===0?'Указанных процентов нет. Ждать из-за них не нужно.':'Это ориентир на случай превышения. Если проценты не выше ПМ, из-за них ждать не нужно.';
+ $('exit').textContent=paid===0?'Нет процентов для учёта':L.label(end);
+ $('exitNote').textContent=paid===0?'':end<=c?'Этот год уже вышел к закрытию вклада.':'При подаче в этот месяц суммы за '+y+' год в расчётном периоде уже не будет.';
+ function detail(){
+  const m=selected, cnt=L.overlap(m,y), used=paid*cnt/12, min=pm[L.year(m)];
+  const range=L.label(m-13)+' — '+L.label(m-2);
+  const el=$('detail');el.replaceChildren();let msg='';const s=L.status(m,c,paid,min,y);
+  if(m>=first)msg='Шесть полных месяцев после закрытия уже прошли.';
+  else if(s==='red')msg='Указанная годовая сумма выше ПМ '+L.money(min)+', а срок после закрытия ещё не прошёл.';
+  else if(s==='gray')msg='Нет подтверждённого ПМ для этого региона и года; отдельный лимит не проверен.';
+  else if(m>=end)msg='Указанный год уже вне расчётного периода.';
+  else msg='Указанная сумма не превышает региональный ПМ.';
+  for(const [i,t] of [L.label(m)+' • расчётный период: '+range, msg, L.money(paid)+' ÷ 12 × '+cnt+' мес. = '+L.money(used)+' процентов в доход семьи.', 'В среднем: '+L.money(used/12/n)+' в месяц на человека из '+n+' членов семьи.'].entries()){const p=document.createElement('p');if(i===0){const b=document.createElement('b');b.textContent=t;p.append(b)}else p.textContent=t;el.append(p)}
+ }
+ let active;
+ for(let m=c+1;m<=last;m++){
+  const color=L.status(m,c,paid,pm[L.year(m)],y), used=paid*L.overlap(m,y)/12;
+  const b=document.createElement('button');b.type='button';b.className='m '+color;
+  b.setAttribute('aria-label',L.label(m)+': '+L.money(used)+(color==='red'?', риск отказа':color==='gray'?', нет подтверждённого ПМ':', по этим процентам препятствия нет'));
+  b.setAttribute('aria-pressed',String(m===selected));if(m===selected)active=b;
+  const cap=document.createElement('b'), year=document.createElement('em'), num=document.createElement('span');
+  cap.textContent=months[m%12];year.textContent=L.year(m);num.textContent=L.money(used);
+  b.append(cap,year,num);b.onclick=()=>{active?.setAttribute('aria-pressed','false');active=b;b.setAttribute('aria-pressed','true');selected=m;detail()};columns.append(b);
+ }
+ detail();
+}
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('input',e=>render(e.target.id==='closed'));
+$('form').addEventListener('change',e=>render(e.target.id==='closed'));
+$('sample').onclick=()=>{$('closed').value='2026-12';$('paid').value='24000';$('adults').value='2';$('kids').value='2';$('region').value='Ставропольский край';years();$('year').value='2026';render(true)};
+years();render();
+</script></body></html>
